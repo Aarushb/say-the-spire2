@@ -28,6 +28,8 @@ public class DefaultScreen : Screen
         ClaimAction("help");
         ClaimAction("dev_console");
         ClaimAction("feedback");
+        ClaimAction("describe_focused");
+        ClaimAction("describe_surroundings");
         ClaimAction("nav_home");
         ClaimAction("nav_end");
     }
@@ -77,6 +79,12 @@ public class DefaultScreen : Screen
                 return true;
             case "feedback":
                 OpenFeedbackScreen();
+                return true;
+            case "describe_focused":
+                Descriptions.DescriptionController.DescribeFocused();
+                return true;
+            case "describe_surroundings":
+                Descriptions.DescriptionController.DescribeSurroundings();
                 return true;
             case "nav_home":
                 ContainerNavigation.JumpToFirst();

@@ -181,6 +181,7 @@ public class MapScreen : Screen
         if (result != null)
         {
             SyncPoiSelectionToViewer();
+            Descriptions.DescriptionController.SetBrowsed(_viewer.CurrentNode?.Point);
             SpeechManager.Output(result);
             return true;
         }

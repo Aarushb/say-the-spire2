@@ -373,6 +373,12 @@ public static class ModEntry
                 ("map", Ui("KEYBINDINGS.CATEGORIES.MAP", "Map")),
             },
 
+            "describe_focused" or
+            "describe_surroundings" => new[]
+            {
+                ("descriptions", Ui("DESCRIPTION.SETTINGS.CATEGORY", "Descriptions")),
+            },
+
             "help" or
             "mod_settings" or
             "reset_bindings" => new[]

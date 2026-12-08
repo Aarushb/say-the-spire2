@@ -137,6 +137,8 @@ public static class UIManager
             buffers.SetCurrentBuffer(currentBufferKey);
 
         element.Focus();
+
+        Descriptions.DescriptionController.OnFocusChanged(buffers);
     }
 
     // --- Focus watchdog ----------------------------------------------------

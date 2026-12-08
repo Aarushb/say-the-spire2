@@ -195,6 +195,10 @@ public static class InputManager
 
     private static void RegisterModActions()
     {
+        _actions.Add(new InputAction("describe_focused", "Describe Focused", localizationKey: "INPUT.DESCRIBE_FOCUSED")
+            .AddBinding(Key.D, ctrl: true));
+        _actions.Add(new InputAction("describe_surroundings", "Describe Surroundings", localizationKey: "INPUT.DESCRIBE_SURROUNDINGS")
+            .AddBinding(Key.D, ctrl: true, shift: true));
         _actions.Add(new InputAction("nav_home", "Jump to First Element", localizationKey: "UI_NAV.HOME")
             .AddBinding(Key.Home));
         _actions.Add(new InputAction("nav_end", "Jump to Last Element", localizationKey: "UI_NAV.END")

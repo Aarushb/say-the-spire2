@@ -119,6 +119,7 @@ public class BufferManager
         Add(new CreatureBuffer());
         Add(new PlayerBuffer());
         Add(new LobbyBuffer());
+        Add(new DescriptionBuffer());
         Add(new Buffer("events") { FollowLatest = true });
     }
 

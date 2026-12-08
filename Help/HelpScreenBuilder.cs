@@ -55,6 +55,8 @@ public class HelpScreenBuilder
         TryAddControl(new ControlHelpMessage(LocalizationManager.GetOrDefault("ui", "INPUT.READ_DECK", "Read Deck"), "read_deck"));
         TryAddControl(new ControlHelpMessage(LocalizationManager.GetOrDefault("ui", "INPUT.READ_EXHAUST_PILE", "Read Exhaust Pile"), "read_exhaust_pile"));
         TryAddControl(new ControlHelpMessage(LocalizationManager.GetOrDefault("ui", "INPUT.READ_HAND", "Read Hand"), "read_hand"));
+        TryAddControl(new ControlHelpMessage(LocalizationManager.GetOrDefault("ui", "INPUT.DESCRIBE_FOCUSED", "Describe Focused"), "describe_focused"));
+        TryAddControl(new ControlHelpMessage(LocalizationManager.GetOrDefault("ui", "INPUT.DESCRIBE_SURROUNDINGS", "Describe Surroundings"), "describe_surroundings"));
         TryAddControl(new ControlHelpMessage(LocalizationManager.GetOrDefault("ui", "HELP.OPEN_MOD_MENU", "Open Mod Menu"), "mod_settings"));
         TryAddControl(new ControlHelpMessage(LocalizationManager.GetOrDefault("ui", "HELP.HELP", "Help"), "help"));
     }
