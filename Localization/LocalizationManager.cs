@@ -60,6 +60,19 @@ public static class LocalizationManager
         return null;
     }
 
+    /// <summary>
+    /// Whether a key exists in the current language or English. Unlike Get,
+    /// a missing key is not logged, for tables where gaps are expected.
+    /// </summary>
+    public static bool Has(string table, string key)
+    {
+        return (_language != "eng"
+                && _tables.TryGetValue(table, out var langTable)
+                && langTable.ContainsKey(key))
+            || (_fallbackTables.TryGetValue(table, out var engTable)
+                && engTable.ContainsKey(key));
+    }
+
     public static string GetOrDefault(string table, string key, string defaultValue = "")
     {
         return Get(table, key) ?? defaultValue;
