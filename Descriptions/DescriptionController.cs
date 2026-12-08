@@ -34,14 +34,20 @@ public static class DescriptionController
     }
 
     /// <summary>Queues the descriptions not yet heard, when the setting is on.</summary>
-    private static void ReadNew(IReadOnlyList<DescriptionTarget?> targets)
+    private static void ReadNew(DescriptionTarget? focused, IReadOnlyList<DescriptionTarget> surroundings)
     {
         if (_autoReadSetting?.Value != true) return;
-        foreach (var target in targets)
-        {
-            if (DescriptionLookup.Describe(target) is { } message && _autoRead.Add($"{target!.Key}.{target.Variant}"))
-                SpeechManager.Output(message);
-        }
+        ReadOnce(focused, includeName: false);
+        foreach (var target in surroundings)
+            ReadOnce(target, includeName: true);
+    }
+
+    /// <summary>Queues one description unless it has been read before.</summary>
+    private static void ReadOnce(DescriptionTarget? target, bool includeName)
+    {
+        if (target != null && DescriptionLookup.Describe(target, includeName) is { } message
+            && _autoRead.Add($"{target.Key}.{target.Variant}"))
+            SpeechManager.Output(message);
     }
 
     /// <summary>Records the node reached by browsing the map, which focus does not follow.</summary>
@@ -72,12 +78,12 @@ public static class DescriptionController
         _browsed = null;
 
         if (buffers.GetBuffer("description") is not DescriptionBuffer buffer) return;
-        var targets = new List<DescriptionTarget?> { Focused() };
-        targets.AddRange(Surroundings.Current());
-        buffer.Bind(targets);
+        var focused = Focused();
+        var surroundings = Surroundings.Current();
+        buffer.Bind(focused, surroundings);
         if (!buffer.IsEmpty)
             buffers.EnableBuffer("description", true);
-        ReadNew(targets);
+        ReadNew(focused, surroundings);
     }
 
     /// <summary>
@@ -96,18 +102,18 @@ public static class DescriptionController
     }
 
     /// <summary>Speaks the description of the thing last moved to.</summary>
-    public static void DescribeFocused() => Speak(new[] { Focused() });
+    public static void DescribeFocused() => Speak(new[] { Focused() }, includeName: false);
 
     /// <summary>Speaks the descriptions of the current place.</summary>
-    public static void DescribeSurroundings() => Speak(Surroundings.Current());
+    public static void DescribeSurroundings() => Speak(Surroundings.Current(), includeName: true);
 
     /// <summary>Queues each available description, or says there is none.</summary>
-    private static void Speak(IReadOnlyList<DescriptionTarget?> targets)
+    private static void Speak(IReadOnlyList<DescriptionTarget?> targets, bool includeName)
     {
         var spoke = false;
         foreach (var target in targets)
         {
-            if (DescriptionLookup.Describe(target) is not { } message) continue;
+            if (DescriptionLookup.Describe(target, includeName) is not { } message) continue;
             SpeechManager.Output(message);
             spoke = true;
         }

@@ -10,15 +10,15 @@ public class DescriptionBuffer : Buffer
     public DescriptionBuffer() : base("description") { }
 
     /// <summary>Replaces the contents with whichever targets have a description.</summary>
-    public void Bind(IEnumerable<DescriptionTarget?> targets)
+    public void Bind(DescriptionTarget? focused, IReadOnlyList<DescriptionTarget> surroundings)
     {
         Clear();
-        // An ancient is both the focused thing and the surroundings.
-        var seen = new HashSet<string>();
-        foreach (var target in targets)
+        if (DescriptionLookup.Describe(focused, includeName: false) is { } first)
+            Add(first.Resolve());
+        foreach (var target in surroundings)
         {
-            if (target != null && !seen.Add(target.Key)) continue;
-            if (DescriptionLookup.Describe(target) is { } message)
+            // An ancient is both the focused thing and the surroundings.
+            if (target.Key != focused?.Key && DescriptionLookup.Describe(target) is { } message)
                 Add(message.Resolve());
         }
     }

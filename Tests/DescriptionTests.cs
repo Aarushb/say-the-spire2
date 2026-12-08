@@ -33,6 +33,14 @@ public class DescriptionTests : IDisposable
     }
 
     [Fact]
+    public void Describe_CanLeaveTheNameOut()
+    {
+        Write("monster.A");
+        var target = new DescriptionTarget("monster.A", Message.Raw("Name"));
+        Assert.Equal("text of monster.A", DescriptionLookup.Describe(target, includeName: false)?.Resolve());
+    }
+
+    [Fact]
     public void Describe_ReturnsNullWhenNothingIsWritten()
     {
         Assert.Null(Describe("monster.A"));
