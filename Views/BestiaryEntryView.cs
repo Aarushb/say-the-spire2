@@ -39,6 +39,30 @@ public class BestiaryEntryView
     public static BestiaryEntryView? FromControl(Control? control) =>
         control is NBestiaryEntry e ? new BestiaryEntryView(e) : null;
 
+    /// <summary>The monster's game id, or null for an entry that is a whole encounter.</summary>
+    public string? MonsterId
+    {
+        get
+        {
+            var entry = BetaEntry;
+            var monster = entry != null
+                ? AccessTools.Field(entry.GetType(), "monsterModel")?.GetValue(entry)
+                : MonsterProp?.GetValue(_entry);
+            return (monster as MonsterModel)?.Id.Entry;
+        }
+    }
+
+    /// <summary>Beta-only encounter id, for entries such as a two part boss.</summary>
+    public string? EncounterId
+    {
+        get
+        {
+            var entry = BetaEntry;
+            if (entry == null) return null;
+            return (AccessTools.Field(entry.GetType(), "encounterModel")?.GetValue(entry) as EncounterModel)?.Id.Entry;
+        }
+    }
+
     /// <summary>The beta's BestiaryEntry object, or null on stable.</summary>
     private object? BetaEntry => EntryProp?.GetValue(_entry);
 

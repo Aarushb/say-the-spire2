@@ -19,6 +19,7 @@ ID_TABLES = {
     "event": "events",
     "act": "acts",
     "arena": "encounters",
+    "encounter": "encounters",
 }
 # Prefixes whose ids are defined by the mod itself.
 FIXED = {

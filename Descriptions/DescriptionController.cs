@@ -1,15 +1,18 @@
 // Handles the describe keys and tracks the thing last moved to.
 using System.Collections.Generic;
 using Godot;
+using HarmonyLib;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Events;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Screens.Bestiary;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using SayTheSpire2.Buffers;
 using SayTheSpire2.Localization;
 using SayTheSpire2.Speech;
 using SayTheSpire2.UI;
+using SayTheSpire2.Views;
 
 namespace SayTheSpire2.Descriptions;
 
@@ -17,6 +20,9 @@ namespace SayTheSpire2.Descriptions;
 public static class DescriptionController
 {
     private static MapPoint? _browsed;
+
+    private static readonly System.Reflection.FieldInfo SelectedEntryField =
+        AccessTools.Field(typeof(NBestiary), "_selectedEntry")!;
 
     // Keys already read automatically. Lasts until the game closes.
     private static readonly HashSet<string> _autoRead = new();
@@ -93,7 +99,7 @@ public static class DescriptionController
     private static DescriptionTarget? SubjectOfScreen()
     {
         if (NMapScreen.Instance?.IsOpen == true) return null;
-        var owner = NRun.Instance?.GetViewport()?.GuiGetFocusOwner();
+        var owner = NGame.Instance?.GetViewport()?.GuiGetFocusOwner();
         if (owner == null)
             return Surroundings.CurrentAncient() ?? (NMerchantRoom.Instance != null ? Merchant() : null);
 
@@ -101,8 +107,19 @@ public static class DescriptionController
         {
             if (node is NAncientEventLayout) return Surroundings.CurrentAncient();
             if (node is NMerchantRoom) return Merchant();
+            // The bestiary's move buttons and statistics are about the entry
+            // selected in its list. The list entries speak for themselves.
+            if (node is NBestiaryEntry) return null;
+            if (node is NBestiary) return SelectedBestiaryEntry();
         }
         return null;
+    }
+
+    /// <summary>The entry selected in the open bestiary.</summary>
+    private static DescriptionTarget? SelectedBestiaryEntry()
+    {
+        var selected = SelectedEntryField.GetValue(NBestiary.Instance) as Godot.Control;
+        return BestiaryEntryView.FromControl(selected) is { } view ? DescriptionTargets.Bestiary(view) : null;
     }
 
     /// <summary>The merchant as a describable thing.</summary>

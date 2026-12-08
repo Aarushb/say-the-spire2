@@ -80,7 +80,7 @@ public class DescriptionTests : IDisposable
         Assert.NotEmpty(entries);
         foreach (var (key, text) in entries)
         {
-            Assert.Matches(@"^(character|monster|ancient|event|act|arena|npc|room|node|world)\.[A-Za-z0-9_]+(\.[a-z0-9_]+)?$", key);
+            Assert.Matches(@"^(character|monster|ancient|event|act|arena|encounter|npc|room|node|world)\.[A-Za-z0-9_]+(\.[a-z0-9_]+)?$", key);
             Assert.False(string.IsNullOrWhiteSpace(text), key);
             // Braces would be read as variables, brackets stripped as BBCode,
             // and dashes are against the writing style.

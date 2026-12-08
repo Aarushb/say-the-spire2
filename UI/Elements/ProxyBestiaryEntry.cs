@@ -44,6 +44,10 @@ public class ProxyBestiaryEntry : ProxyElement
 
     private BestiaryEntryView? View => BestiaryEntryView.FromControl(Control);
 
+    /// <summary>The monster in this entry.</summary>
+    public override Descriptions.DescriptionTarget? GetDescriptionTarget() =>
+        View is { } view ? Descriptions.DescriptionTargets.Bestiary(view) : null;
+
     public override IEnumerable<Announcement> GetFocusAnnouncements()
     {
         var view = View;

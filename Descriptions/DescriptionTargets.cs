@@ -21,6 +21,21 @@ public static class DescriptionTargets
         return null;
     }
 
+    /// <summary>
+    /// A bestiary entry. Entries the player has not discovered are hidden on
+    /// screen, so they have nothing to describe.
+    /// </summary>
+    public static DescriptionTarget? Bestiary(BestiaryEntryView view)
+    {
+        if (view.IsUnknown || view.IsUnderConstruction) return null;
+        var name = Message.Raw(view.EntryTitle);
+        if (view.MonsterId is { } monsterId)
+            return new DescriptionTarget($"monster.{monsterId}", name, PhobiaVariant());
+        return view.EncounterId is { } encounterId
+            ? new DescriptionTarget($"encounter.{encounterId}", name, PhobiaVariant())
+            : null;
+    }
+
     /// <summary>A playable character outside combat.</summary>
     public static DescriptionTarget Character(CharacterModel character) =>
         new($"character.{character.Id.Entry}", Message.Raw(character.Title.GetFormattedText()));
