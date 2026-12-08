@@ -24,6 +24,8 @@
   <ItemGroup>
     <Compile Include="..\Settings\**\*.cs" Exclude="..\Settings\BindingSetting.cs;..\Settings\InstallationConfig.cs" Link="Settings\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\Localization\Message.cs" Link="Localization\Message.cs" />
+    <Compile Include="..\Descriptions\DescriptionTarget.cs" Link="Descriptions\DescriptionTarget.cs" />
+    <Compile Include="..\Descriptions\DescriptionLookup.cs" Link="Descriptions\DescriptionLookup.cs" />
   </ItemGroup>
 
 </Project>

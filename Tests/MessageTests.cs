@@ -2,6 +2,7 @@ using SayTheSpire2.Localization;
 
 namespace SayTheSpire2.Tests;
 
+[Collection("Message")]
 public class MessageTests : IDisposable
 {
     public MessageTests()
