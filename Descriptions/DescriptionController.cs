@@ -4,6 +4,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Events;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using SayTheSpire2.Buffers;
 using SayTheSpire2.Localization;
@@ -59,14 +60,11 @@ public static class DescriptionController
         if (_browsed != null && NMapScreen.Instance?.IsOpen == true)
             return DescriptionTargets.MapPointKind(_browsed);
 
-        if (AncientInFront() is { } ancient) return ancient;
-
         var element = UIManager.CurrentElement;
-        if (element == null) return null;
         // Element reads on a freed control throw.
         if (element is UI.Elements.ProxyElement { Control: { } control } && !GodotObject.IsInstanceValid(control))
-            return null;
-        return element.GetDescriptionTarget();
+            element = null;
+        return element?.GetDescriptionTarget() ?? SubjectOfScreen();
     }
 
     /// <summary>
@@ -87,19 +85,28 @@ public static class DescriptionController
     }
 
     /// <summary>
-    /// The ancient being visited, when focus is on its dialogue, its choices or
-    /// nothing at all. The ancient itself can never take focus, and its screen
-    /// is all about it. Focus elsewhere (relics, potions) is left alone.
+    /// What the current screen is about, for focus that has no description of
+    /// its own. An ancient cannot take focus at all, and the merchant is hard
+    /// to reach, so their screens stand for them. Focus outside those screens
+    /// (relics, potions) is left alone.
     /// </summary>
-    private static DescriptionTarget? AncientInFront()
+    private static DescriptionTarget? SubjectOfScreen()
     {
         if (NMapScreen.Instance?.IsOpen == true) return null;
         var owner = NRun.Instance?.GetViewport()?.GuiGetFocusOwner();
-        var inLayout = owner == null;
-        for (Node? node = owner; node != null && !inLayout; node = node.GetParent())
-            inLayout = node is NAncientEventLayout;
-        return inLayout ? Surroundings.CurrentAncient() : null;
+        if (owner == null)
+            return Surroundings.CurrentAncient() ?? (NMerchantRoom.Instance != null ? Merchant() : null);
+
+        for (Node? node = owner; node != null; node = node.GetParent())
+        {
+            if (node is NAncientEventLayout) return Surroundings.CurrentAncient();
+            if (node is NMerchantRoom) return Merchant();
+        }
+        return null;
     }
+
+    /// <summary>The merchant as a describable thing.</summary>
+    private static DescriptionTarget Merchant() => DescriptionTargets.Named("npc.merchant", "MERCHANT");
 
     /// <summary>Speaks the description of the thing last moved to.</summary>
     public static void DescribeFocused() => Speak(new[] { Focused() }, includeName: false);
