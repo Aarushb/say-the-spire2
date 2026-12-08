@@ -58,7 +58,11 @@ public static class DescriptionController
     }
 
     /// <summary>Records the node reached by browsing the map, which focus does not follow.</summary>
-    public static void SetBrowsed(MapPoint? point) => _browsed = point;
+    public static void SetBrowsed(MapPoint? point)
+    {
+        _browsed = point;
+        Refill(BufferManager.Instance);
+    }
 
     /// <summary>The thing last moved to: a browsed map node, else the focused element.</summary>
     public static DescriptionTarget? Focused()
@@ -80,14 +84,21 @@ public static class DescriptionController
     public static void OnFocusChanged(BufferManager buffers)
     {
         _browsed = null;
+        var (focused, surroundings) = Refill(buffers);
+        ReadNew(focused, surroundings);
+    }
 
-        if (buffers.GetBuffer("description") is not DescriptionBuffer buffer) return;
+    /// <summary>Puts the current descriptions in the buffer and returns what they were.</summary>
+    private static (DescriptionTarget?, IReadOnlyList<DescriptionTarget>) Refill(BufferManager buffers)
+    {
         var focused = Focused();
         var surroundings = Surroundings.Current();
-        buffer.Bind(focused, surroundings);
-        if (!buffer.IsEmpty)
-            buffers.EnableBuffer("description", true);
-        ReadNew(focused, surroundings);
+        if (buffers.GetBuffer("description") is DescriptionBuffer buffer)
+        {
+            buffer.Bind(focused, surroundings);
+            buffers.EnableBuffer("description", !buffer.IsEmpty);
+        }
+        return (focused, surroundings);
     }
 
     /// <summary>
