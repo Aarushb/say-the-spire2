@@ -13,8 +13,11 @@ public class DescriptionBuffer : Buffer
     public void Bind(IEnumerable<DescriptionTarget?> targets)
     {
         Clear();
+        // An ancient is both the focused thing and the surroundings.
+        var seen = new HashSet<string>();
         foreach (var target in targets)
         {
+            if (target != null && !seen.Add(target.Key)) continue;
             if (DescriptionLookup.Describe(target) is { } message)
                 Add(message.Resolve());
         }

@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using Godot;
 using MegaCrit.Sts2.Core.Map;
+using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.Events;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using SayTheSpire2.Buffers;
 using SayTheSpire2.Localization;
@@ -51,6 +53,8 @@ public static class DescriptionController
         if (_browsed != null && NMapScreen.Instance?.IsOpen == true)
             return DescriptionTargets.MapPointKind(_browsed);
 
+        if (AncientInFront() is { } ancient) return ancient;
+
         var element = UIManager.CurrentElement;
         if (element == null) return null;
         // Element reads on a freed control throw.
@@ -74,6 +78,21 @@ public static class DescriptionController
         if (!buffer.IsEmpty)
             buffers.EnableBuffer("description", true);
         ReadNew(targets);
+    }
+
+    /// <summary>
+    /// The ancient being visited, when focus is on its dialogue, its choices or
+    /// nothing at all. The ancient itself can never take focus, and its screen
+    /// is all about it. Focus elsewhere (relics, potions) is left alone.
+    /// </summary>
+    private static DescriptionTarget? AncientInFront()
+    {
+        if (NMapScreen.Instance?.IsOpen == true) return null;
+        var owner = NRun.Instance?.GetViewport()?.GuiGetFocusOwner();
+        var inLayout = owner == null;
+        for (Node? node = owner; node != null && !inLayout; node = node.GetParent())
+            inLayout = node is NAncientEventLayout;
+        return inLayout ? Surroundings.CurrentAncient() : null;
     }
 
     /// <summary>Speaks the description of the thing last moved to.</summary>

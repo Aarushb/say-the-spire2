@@ -50,6 +50,16 @@ public static class Surroundings
         }
     }
 
+    /// <summary>The ancient whose event is the current room, or null.</summary>
+    public static DescriptionTarget? CurrentAncient()
+    {
+        if (RunManager.Instance?.IsInProgress != true) return null;
+        return RunManager.Instance.DebugOnlyGetState()?.CurrentRoom
+            is EventRoom { CanonicalEvent: AncientEventModel model }
+            ? Event(model)
+            : null;
+    }
+
     /// <summary>The background of an act.</summary>
     private static DescriptionTarget Act(ActModel act) =>
         new($"act.{act.Id.Entry}", Message.Raw(act.Title.GetFormattedText()));
