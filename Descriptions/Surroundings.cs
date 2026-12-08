@@ -30,14 +30,14 @@ public static class Surroundings
             if (state == null) return Array.Empty<DescriptionTarget>();
 
             if (NMapScreen.Instance?.IsOpen == true)
-                return new[] { DescriptionTargets.Named("world.map", "MAP"), Act(state.Act) };
+                return new[] { DescriptionTargets.Named("world.map", "MAP", ActVariant(state.Act)), Act(state.Act) };
 
             var target = state.CurrentRoom switch
             {
                 EventRoom room => Event(room.CanonicalEvent),
                 MerchantRoom => DescriptionTargets.Named("room.merchant", "MERCHANT_ROOM"),
-                TreasureRoom => DescriptionTargets.Named("room.treasure", "TREASURE_ROOM"),
-                RestSiteRoom => DescriptionTargets.Named("room.rest_site", "REST_SITE"),
+                TreasureRoom => DescriptionTargets.Named("room.treasure", "TREASURE_ROOM", ActVariant(state.Act)),
+                RestSiteRoom => DescriptionTargets.Named("room.rest_site", "REST_SITE", ActVariant(state.Act)),
                 CombatRoom room => Arena(room.Encounter) ?? Act(state.Act),
                 _ => null,
             };
@@ -59,6 +59,9 @@ public static class Surroundings
             ? Event(model)
             : null;
     }
+
+    /// <summary>The map, rest sites and chests are drawn differently in each act.</summary>
+    private static string ActVariant(ActModel act) => act.Id.Entry.ToLowerInvariant();
 
     /// <summary>The background of an act.</summary>
     private static DescriptionTarget Act(ActModel act) =>

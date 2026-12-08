@@ -1,6 +1,7 @@
 // Builds description targets, keeping the key scheme in one place.
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves;
 using SayTheSpire2.Localization;
 using SayTheSpire2.Map;
@@ -55,12 +56,29 @@ public static class DescriptionTargets
             MapPointType.Ancient => "ancient",
             _ => null,
         };
-        return id == null ? null : new DescriptionTarget($"node.{id}", Message.Raw(MapNode.GetPointDisplayName(point)));
+        return id == null
+            ? null
+            : new DescriptionTarget($"node.{id}", Message.Raw(MapNode.GetPointDisplayName(point)), PictureOf(point));
+    }
+
+    /// <summary>
+    /// Boss and ancient nodes are drawn with their own picture, so their text
+    /// is picked by who waits there. Other nodes share one icon per type.
+    /// </summary>
+    private static string? PictureOf(MapPoint point)
+    {
+        if (point.PointType is not (MapPointType.Boss or MapPointType.Ancient)) return null;
+        var state = RunManager.Instance?.DebugOnlyGetState();
+        if (state == null) return null;
+        if (point.PointType == MapPointType.Ancient)
+            return state.Act.Ancient.Id.Entry.ToLowerInvariant();
+        var boss = point == state.Map.SecondBossMapPoint ? state.Act.SecondBossEncounter : state.Act.BossEncounter;
+        return boss?.Id.Entry.ToLowerInvariant();
     }
 
     /// <summary>A target whose name is one of the mod's own strings.</summary>
-    public static DescriptionTarget Named(string key, string nameKey) =>
-        new(key, Message.Localized("ui", $"DESCRIPTION.NAMES.{nameKey}"));
+    public static DescriptionTarget Named(string key, string nameKey, string? variant = null) =>
+        new(key, Message.Localized("ui", $"DESCRIPTION.NAMES.{nameKey}"), variant);
 
     /// <summary>The variant to try while the game shows its phobia mode art.</summary>
     public static string? PhobiaVariant() =>
