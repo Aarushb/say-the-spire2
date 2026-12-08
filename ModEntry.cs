@@ -182,6 +182,8 @@ public static class ModEntry
 
         Settings.UIEnhancementsSettings.Register(advancedCategory);
 
+        Descriptions.DescriptionController.RegisterSettings(Settings.ModSettings.Root);
+
         // Map settings
         var mapCategory = new Settings.CategorySetting("map", Ui("MAP.SETTINGS.CATEGORY", "Map"));
         Settings.ModSettings.Root.Add(mapCategory);

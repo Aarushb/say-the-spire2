@@ -15,6 +15,33 @@ public static class DescriptionController
 {
     private static MapPoint? _browsed;
 
+    // Keys already read automatically. Lasts until the game closes.
+    private static readonly HashSet<string> _autoRead = new();
+    private static Settings.BoolSetting? _autoReadSetting;
+
+    /// <summary>Adds the descriptions settings category.</summary>
+    public static void RegisterSettings(Settings.CategorySetting root)
+    {
+        var category = new Settings.CategorySetting("descriptions",
+            LocalizationManager.GetOrDefault("ui", "DESCRIPTION.SETTINGS.CATEGORY", "Descriptions"));
+        root.Add(category);
+        _autoReadSetting = new Settings.BoolSetting("auto_read",
+            LocalizationManager.GetOrDefault("ui", "DESCRIPTION.SETTINGS.AUTO_READ", "Read New Descriptions Automatically"),
+            false, localizationKey: "DESCRIPTION.SETTINGS.AUTO_READ");
+        category.Add(_autoReadSetting);
+    }
+
+    /// <summary>Queues the descriptions not yet heard, when the setting is on.</summary>
+    private static void ReadNew(IReadOnlyList<DescriptionTarget?> targets)
+    {
+        if (_autoReadSetting?.Value != true) return;
+        foreach (var target in targets)
+        {
+            if (DescriptionLookup.Describe(target) is { } message && _autoRead.Add($"{target!.Key}.{target.Variant}"))
+                SpeechManager.Output(message);
+        }
+    }
+
     /// <summary>Records the node reached by browsing the map, which focus does not follow.</summary>
     public static void SetBrowsed(MapPoint? point) => _browsed = point;
 
@@ -46,6 +73,7 @@ public static class DescriptionController
         buffer.Bind(targets);
         if (!buffer.IsEmpty)
             buffers.EnableBuffer("description", true);
+        ReadNew(targets);
     }
 
     /// <summary>Speaks the description of the thing last moved to.</summary>

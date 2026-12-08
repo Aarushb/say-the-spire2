@@ -716,6 +716,7 @@
   "INPUT.DESCRIBE_SURROUNDINGS": "Describe Surroundings",
   "DESCRIPTION.NONE": "No description",
   "DESCRIPTION.SETTINGS.CATEGORY": "Descriptions",
+  "DESCRIPTION.SETTINGS.AUTO_READ": "Read New Descriptions Automatically",
   "DESCRIPTION.NAMES.MERCHANT": "Merchant",
   "DESCRIPTION.NAMES.FAKE_MERCHANT": "Merchant???",
   "DESCRIPTION.NAMES.MERCHANT_ROOM": "Merchant's room",
