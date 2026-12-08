@@ -35,6 +35,23 @@ public abstract class ProxyElement : UIElement
     public override bool IsVisible =>
         Control != null && GodotObject.IsInstanceValid(Control) && Control.IsVisibleInTree();
 
+    /// <summary>
+    /// Covers controls that have no proxy of their own. The merchant is a
+    /// plain game button, and the fake merchant event reuses it.
+    /// </summary>
+    public override Descriptions.DescriptionTarget? GetDescriptionTarget()
+    {
+        if (Control == null || !GodotObject.IsInstanceValid(Control)) return null;
+        for (Node? node = Control; node != null; node = node.GetParent())
+        {
+            if (node is MegaCrit.Sts2.Core.Nodes.Rooms.NMerchantButton)
+                return MegaCrit.Sts2.Core.Nodes.Rooms.NEventRoom.Instance != null
+                    ? Descriptions.DescriptionTargets.Named("npc.fake_merchant", "FAKE_MERCHANT")
+                    : Descriptions.DescriptionTargets.Named("npc.merchant", "MERCHANT");
+        }
+        return null;
+    }
+
     protected ProxyElement(Control control)
     {
         Control = control;

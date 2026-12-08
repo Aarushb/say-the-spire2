@@ -1,0 +1,53 @@
+// Builds description targets, keeping the key scheme in one place.
+using MegaCrit.Sts2.Core.Map;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Saves;
+using SayTheSpire2.Localization;
+using SayTheSpire2.Map;
+using SayTheSpire2.Views;
+
+namespace SayTheSpire2.Descriptions;
+
+/// <summary>Factories for every kind of describable thing.</summary>
+public static class DescriptionTargets
+{
+    /// <summary>A creature in combat: a monster, a pet or a player's character.</summary>
+    public static DescriptionTarget? Creature(CreatureView view)
+    {
+        if (view.CharacterId is { } characterId)
+            return new DescriptionTarget($"character.{characterId}", Message.Raw(view.Name));
+        if (view.MonsterId is { } monsterId)
+            return new DescriptionTarget($"monster.{monsterId}", Message.Raw(view.Name), PhobiaVariant());
+        return null;
+    }
+
+    /// <summary>A playable character outside combat.</summary>
+    public static DescriptionTarget Character(CharacterModel character) =>
+        new($"character.{character.Id.Entry}", Message.Raw(character.Title.GetFormattedText()));
+
+    /// <summary>A kind of map node. Says nothing the node's icon does not show.</summary>
+    public static DescriptionTarget? MapPointKind(MapPoint point)
+    {
+        var id = point.PointType switch
+        {
+            MapPointType.Unknown => "unknown",
+            MapPointType.Shop => "shop",
+            MapPointType.Treasure => "treasure",
+            MapPointType.RestSite => "rest_site",
+            MapPointType.Monster => "monster",
+            MapPointType.Elite => "elite",
+            MapPointType.Boss => "boss",
+            MapPointType.Ancient => "ancient",
+            _ => null,
+        };
+        return id == null ? null : new DescriptionTarget($"node.{id}", Message.Raw(MapNode.GetPointDisplayName(point)));
+    }
+
+    /// <summary>A target whose name is one of the mod's own strings.</summary>
+    public static DescriptionTarget Named(string key, string nameKey) =>
+        new(key, Message.Localized("ui", $"DESCRIPTION.NAMES.{nameKey}"));
+
+    /// <summary>The variant to try while the game shows its phobia mode art.</summary>
+    public static string? PhobiaVariant() =>
+        SaveManager.Instance?.PrefsSave?.PhobiaMode == true ? "phobia" : null;
+}

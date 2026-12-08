@@ -38,6 +38,15 @@ public class ProxyCharacterButton : ProxyElement
 
     private NCharacterSelectButton? Button => Control as NCharacterSelectButton;
 
+    /// <summary>The character on this button. The random and BaseLib entries have none.</summary>
+    public override Descriptions.DescriptionTarget? GetDescriptionTarget()
+    {
+        var button = Button;
+        if (button == null || button.IsRandom || BaseLibEntry != null || button.Character == null)
+            return null;
+        return Descriptions.DescriptionTargets.Character(button.Character);
+    }
+
     private object? BaseLibEntry
     {
         get

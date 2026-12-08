@@ -76,6 +76,10 @@ public class ProxyCreature : ProxyElement
 
     public ProxyCreature(Control control) : base(control) { }
 
+    /// <summary>The focused monster, pet or character.</summary>
+    public override Descriptions.DescriptionTarget? GetDescriptionTarget() =>
+        GetView() is { } view ? Descriptions.DescriptionTargets.Creature(view) : null;
+
     /// <summary>
     /// NCreature itself is not the focus owner — its child Hitbox
     /// (NClickableControl) is what NCombatRoom wires FocusNeighbors against.

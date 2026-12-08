@@ -82,6 +82,12 @@ public class CreatureView
     public Player? Player => Entity.Player;
     public MonsterModel? Monster => Entity.Monster;
 
+    /// <summary>The game id of a monster or pet, or null for players.</summary>
+    public string? MonsterId => Entity.Monster?.Id.Entry;
+
+    /// <summary>The game id of a player's character, or null for monsters and pets.</summary>
+    public string? CharacterId => IsPlayer ? Entity.Player?.Character.Id.Entry : null;
+
     /// <summary>
     /// The localized title of the damage-over-time power that will kill this
     /// creature before its next turn, or null when none is lethal. Mirrors

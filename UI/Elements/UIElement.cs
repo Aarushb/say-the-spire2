@@ -53,6 +53,9 @@ public abstract class UIElement
     public virtual Message? GetStatusString() => null;
     public virtual Message? GetTooltip() => null;
 
+    /// <summary>What the describe key should describe for this element, if anything.</summary>
+    public virtual Descriptions.DescriptionTarget? GetDescriptionTarget() => null;
+
     /// <summary>
     /// Fires during focus-message composition so external code can inject extra
     /// announcements without subclassing the element. Handlers append to the list.

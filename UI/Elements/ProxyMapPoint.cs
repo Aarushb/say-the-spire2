@@ -33,6 +33,10 @@ public class ProxyMapPoint : ProxyElement
 
     private NMapPoint? MapPointNode => Control as NMapPoint;
 
+    /// <summary>The kind of node focused.</summary>
+    public override Descriptions.DescriptionTarget? GetDescriptionTarget() =>
+        MapPointNode?.Point is { } point ? Descriptions.DescriptionTargets.MapPointKind(point) : null;
+
     public override IEnumerable<Announcement> GetFocusAnnouncements()
     {
         var mp = MapPointNode;
