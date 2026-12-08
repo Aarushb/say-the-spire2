@@ -20,9 +20,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <!-- Link settings source files from main project (pure C#, no Godot deps) -->
+  <!-- Link source files from the main project. GameStubs.cs covers their few game dependencies. -->
   <ItemGroup>
-    <Compile Include="..\Settings\**\*.cs" Link="Settings\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\Settings\**\*.cs" Exclude="..\Settings\BindingSetting.cs;..\Settings\InstallationConfig.cs" Link="Settings\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\Localization\Message.cs" Link="Localization\Message.cs" />
   </ItemGroup>
 

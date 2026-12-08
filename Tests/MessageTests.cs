@@ -89,7 +89,7 @@ public class MessageTests : IDisposable
     [Fact]
     public void SubstituteVars_ReplacesVariables()
     {
-        var vars = new Dictionary<string, string> { ["name"] = "Strike", ["cost"] = "1" };
+        var vars = new Dictionary<string, Message> { ["name"] = Message.Raw("Strike"), ["cost"] = Message.Raw("1") };
         var result = Message.SubstituteVars("{name} costs {cost} energy", vars);
         Assert.Equal("Strike costs 1 energy", result);
     }
@@ -97,7 +97,7 @@ public class MessageTests : IDisposable
     [Fact]
     public void SubstituteVars_LeavesUnknownVarsIntact()
     {
-        var vars = new Dictionary<string, string> { ["name"] = "Strike" };
+        var vars = new Dictionary<string, Message> { ["name"] = Message.Raw("Strike") };
         var result = Message.SubstituteVars("{name} costs {cost} energy", vars);
         Assert.Equal("Strike costs {cost} energy", result);
     }
@@ -105,7 +105,7 @@ public class MessageTests : IDisposable
     [Fact]
     public void SubstituteVars_NoVarsReturnsOriginal()
     {
-        var vars = new Dictionary<string, string>();
+        var vars = new Dictionary<string, Message>();
         var result = Message.SubstituteVars("plain text", vars);
         Assert.Equal("plain text", result);
     }
